@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KSeF Authentication Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .step {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .step.active {
+            background: #e8f0fe;
+            border-left-color: #4285f4;
+        }
+
+        .step.completed {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+        }
+
+        .step.error {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+
+        .step h3 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .step.completed .step-number {
+            background: #4caf50;
+        }
+
+        .step.error .step-number {
+            background: #f44336;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button.success {
+            background: #4caf50;
+        }
+
+        button.success:hover {
+            background: #45a049;
+        }
+
+        .response-box {
+            background: #263238;
+            color: #aed581;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .response-box pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.pending {
+            background: #ff9800;
+        }
+
+        .status-indicator.success {
+            background: #4caf50;
+            animation: none;
+        }
+
+        .status-indicator.error {
+            background: #f44336;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #1565c0;
+        }
+
+        .error-message {
+            color: #f44336;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            color: #4caf50;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .token-display {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .timestamp {
+            color: #999;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>KSeF Authentication Test</h1>
+        <p class="subtitle">Test ortamında KSeF kimlik doğrulama işlemi</p>
+
+        <div class="info-box">
+            <strong>Test Bilgileri:</strong><br>
+            NIP: 5272741322<br>
+            Ortam: KSeF Test (ksef-test.mf.gov.pl)
+        </div>
+
+        <!-- Step 1: Token Girişi -->
+        <div class="step" id="step1">
+            <h3>
+                <span class="step-number">1</span>
+                KSeF Token Girişi
+            </h3>
+            <div class="input-group">
+                <label for="ksefToken">KSeF Token:</label>
+                <input type="text" id="ksefToken" 
+                       value="5D13868C66095063C7D4AD6B9E22170BCD7C42A448C369872B308D6EAD25F5BE"
+                       placeholder="Token'ınızı buraya yapıştırın">
+            </div>
+        </div>
+
+        <!-- Step 2: Challenge -->
+        <div class="step" id="step2">
+            <h3>
+                <span class="step-number">2</span>
+                Challenge Al
+            </h3>
+            <button id="getChallengeBtn" onclick="getChallenge()">
+                Challenge Al
+            </button>
+            <div id="challengeResponse" class="response-box" style="display:none;">
+                <pre></pre>
+            </div>
+        </div>
+
+        <!-- Step 3: Authentication -->
+        <div class="step" id="step3">
+            <h3>
+                <span class="step-number">3</span>
+                Kimlik Doğrulama
+            </h3>
+            <button id="authenticateBtn" onclick="authenticate()" disabled>
+                Token ile Kimlik Doğrula
+            </button>
+            <div id="authResponse" class="response-box" style="display:none;">
+                <pre></pre>
+            </div>
+        </div>
+
+        <!-- Step 4: Status Check -->
+        <div class="step" id="step4">
+            <h3>
+                <span class="step-number">4</span>
+                Durum Kontrolü
+                <span id="statusIndicator" class="status-indicator" style="display:none;"></span>
+            </h3>
+            <button id="checkStatusBtn" onclick="checkStatus()" disabled>
+                Durumu Kontrol Et
+            </button>
+            <div id="statusResponse" class="response-box" style="display:none;">
+                <pre></pre>
+            </div>
+        </div>
+
+        <!-- Step 5: Access Token -->
+        <div class="step" id="step5">
+            <h3>
+                <span class="step-number">5</span>
+                Access Token Al
+            </h3>
+            <button id="getTokenBtn" onclick="getAccessToken()" disabled>
+                Access Token Al
+            </button>
+            <div id="tokenResponse" class="response-box" style="display:none;">
+                <pre></pre>
+            </div>
+        </div>
+
+        <!-- Final Tokens Display -->
+        <div class="step" id="finalTokens" style="display:none;">
+            <h3 style="color: #4caf50;">✅ Kimlik Doğrulama Başarılı!</h3>
+            <div class="token-display">
+                <strong>Access Token:</strong><br>
+                <span id="finalAccessToken"></span>
+            </div>
+            <div class="token-display">
+                <strong>Refresh Token:</strong><br>
+                <span id="finalRefreshToken"></span>
+            </div>
+            <p class="success-message">Token'lar localStorage'a kaydedildi. Artık KSeF API'yi kullanabilirsiniz!</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
